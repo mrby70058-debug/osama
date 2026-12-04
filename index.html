@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Osama OS | المطور أسامة العريقي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--g:#00ff9c;--p:#7c5cff;--glass:rgba(255,255,255,.07);--b:rgba(255,255,255,.15)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:#e8f0ff;font-family:Cairo,sans-serif}
+#mx{position:fixed;inset:0;opacity:.35}
+#boot{position:fixed;inset:0;background:#000;z-index:999;padding:30px;font:14px monospace;color:var(--g);direction:ltr;white-space:pre-wrap;transition:opacity .8s}
+#desk{position:fixed;inset:0 0 56px 0;padding:16px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:14px}
+.ico{width:84px;text-align:center;cursor:pointer;font-size:12px;padding:8px;border-radius:12px}
+.ico:hover{background:var(--glass)}.ico b{display:block;font-size:34px}
+.win{position:fixed;width:min(520px,94vw);max-height:75vh;background:rgba(14,20,36,.82);backdrop-filter:blur(18px);border:1px solid var(--b);border-radius:14px;box-shadow:0 20px 60px #0009;display:flex;flex-direction:column;animation:pop .25s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.bar{padding:10px 14px;display:flex;justify-content:space-between;cursor:grab;border-bottom:1px solid var(--b);touch-action:none;font-weight:700}
+.bar span{cursor:pointer;color:#ff5c7c}
+.bd{padding:16px;overflow:auto;line-height:1.9;font-size:15px}
+#task{position:fixed;bottom:0;inset-inline:0;height:56px;background:var(--glass);backdrop-filter:blur(20px);border-top:1px solid var(--b);display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}
+#task button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+input,select,textarea,.btn{background:#0b1222;border:1px solid var(--b);color:#fff;border-radius:8px;padding:8px;font:inherit;width:100%;margin:4px 0}
+.btn{background:var(--p);cursor:pointer;width:auto;display:inline-block;padding:8px 14px;text-decoration:none;color:#fff}
+.out{font-family:monospace;direction:ltr;text-align:left;background:#000;color:var(--g);padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;min-height:40px}
+.msg{padding:8px 12px;border-radius:10px;margin:6px 0;background:var(--glass)}.msg.me{background:var(--p)}
+.tag{display:inline-block;background:var(--glass);border:1px solid var(--b);border-radius:20px;padding:2px 10px;margin:2px;font-size:13px}
+@media(max-width:700px){.win{inset:0 0 56px 0!important;width:auto;max-height:none;border-radius:0}}
+</style></head><body>
+<canvas id="mx"></canvas>
+<div id="boot"></div>
+<div id="desk"></div>
+<div id="task"><span>🟢 Osama OS</span><button onclick="openApp('agent')">🤖 الوكيل</button><button onclick="openApp('term')">⌨️ الطرفية</button><span id="clk"></span></div>
+<script>
+/* ====== إعدادات التواصل: عدّلها هنا فقط ====== */
+const CFG={email:"your@email.com",wa:"967700000000",tg:"your_telegram",gh:"https://github.com/your-username",other:[]};
+/* ============================================= */
+
+// Matrix
+const cv=document.getElementById('mx'),cx=cv.getContext('2d');let cols,drops;
+function rs(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/16);drops=Array(cols).fill(1)}rs();onresize=rs;
+setInterval(()=>{cx.fillStyle='rgba(7,11,20,.12)';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#00ff9c';cx.font='14px monospace';
+drops.forEach((y,i)=>{cx.fillText(String.fromCharCode(33+Math.random()*90),i*16,y*16);if(y*16>cv.height&&Math.random()>.97)drops[i]=0;drops[i]++})},60);
+
+// Boot
+const L=["[ OK ] Loading kernel...","[ OK ] Mounting /projects","[ OK ] Starting crypto-engine","[ OK ] Starting AI agent","[ OK ] Welcome, Visitor.","","Osama OS v1.0"];
+(async()=>{const b=document.getElementById('boot');for(const l of L){b.textContent+=l+"\n";await new Promise(r=>setTimeout(r,330))}
+b.style.opacity=0;setTimeout(()=>b.remove(),800);openApp('about')})();
+setInterval(()=>clk.textContent=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}),1000);
+
+// Crypto
+const A=s=>s.replace(/[^a-z]/gi,'').length;
+const shift=(c,k)=>/[a-z]/i.test(c)?String.fromCharCode((c.charCodeAt(0)-(c<'a'?65:97)+k+26)%26+(c<'a'?65:97)):c;
+const caesar=(t,k)=>[...t].map(c=>shift(c,k)).join('');
+const atbash=t=>[...t].map(c=>/[a-z]/i.test(c)?String.fromCharCode((c<'a'?155:219)-c.charCodeAt(0)):c).join('');
+const vig=(t,key,d)=>{key=key.replace(/[^a-z]/gi,'').toLowerCase()||'a';let i=0;return [...t].map(c=>{if(!/[a-z]/i.test(c))return c;const k=key.charCodeAt(i++%key.length)-97;return shift(c,d?-k:k)}).join('')};
+const rail=(t,d)=>{const n=3,p=[...t].map((_,i)=>{const c=2*(n-1);const m=i%c;return m<n?m:c-m}),idx=[...t.keys()].sort((a,b)=>p[a]-p[b]||a-b);
+ if(!d)return idx.map(i=>t[i]).join('');const r=[];idx.forEach((o,j)=>r[o]=t[j]);return r.join('')};
+async function sha(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function runCrypto(algo,text,key,dec){switch(algo){case'caesar':return caesar(text,(dec?-1:1)*(parseInt(key)||3));case'atbash':return atbash(text);case'vig':return vig(text,key,dec);case'rail':return rail(text,dec);case'sha':return sha(text)}}
+
+// Apps
+const APPS={
+about:{t:'عني',i:'👤',h:()=>`<h2>أسامة محمد قائد عبدالله</h2><p style="color:var(--g)">المطور أسامة العريقي</p>
+<p>🎓 مستوى ثالث نظم معلومات إدارية، جامعة الحكمة</p><p>📍 اليمن، تعز</p>
+<p>طالب نظم معلومات إدارية ومطور برمجيات، مهتم بأمن المعلومات والكريبتولوجي، وتطوير تطبيقات الويب وسطح المكتب والهواتف، وبناء الأنظمة المعتمدة على قواعد البيانات والذكاء الاصطناعي.</p>
+<h4>المهارات</h4>${['Python','C# WinForms','PHP','Java','Flutter/Dart','HTML5','CSS3','JavaScript','Oracle','SQL Server','MySQL','Cybersecurity','Cryptology','تحليل وتصميم النظم','بحوث العمليات'].map(s=>`<span class=tag>${s}</span>`).join('')}
+<p style="font-size:12px;opacity:.5">💡 تلميح للمهتمين: جرّب أمر ctf في الطرفية.</p>`},
+work:{t:'الأعمال',i:'📁',h:()=>PROJ.map(p=>`<div class=msg><b>${p[0]} ${p[1]}</b><br>${p[2]}</div>`).join('')},
+crypto:{t:'مختبر التشفير',i:'🔐',h:()=>`<select id=ca><option value=caesar>Caesar</option><option value=atbash>Atbash</option><option value=vig>Vigenère</option><option value=rail>Rail Fence</option><option value=sha>SHA-256</option></select>
+<textarea id=ct rows=3 placeholder="Hello World" dir=ltr></textarea><input id=ck placeholder="المفتاح (رقم لقيصر / كلمة لفيجينير)" dir=ltr>
+<button class=btn onclick="doC(0)">تشفير</button> <button class=btn onclick="doC(1)">فك</button>
+<div class=out id=co></div><div class=out id=cs style="margin-top:6px;color:#ffd166"></div>`},
+agent:{t:'وكيل الذكاء الاصطناعي',i:'🤖',h:()=>`<div id=chat style="max-height:34vh;overflow:auto"><div class=msg>أنا وكيل أسامة. اسألني، أو قل: "افتح الأعمال" / "شفّر Hello".</div></div>
+<input id=ai placeholder="اكتب هنا..." onkeydown="if(event.key=='Enter')ask()"><button class=btn onclick="ask()">إرسال</button>
+<button class=btn style="background:#1b2a4a" onclick="loadLLM()">⚡ تفعيل الذكاء الاصطناعي المحلي (WebGPU)</button><div id=ast style="font-size:12px;opacity:.7"></div>`},
+term:{t:'الطرفية',i:'⌨️',h:()=>`<div class=out id=to style="max-height:38vh;overflow:auto">اكتب help</div><input id=ti dir=ltr placeholder="$" onkeydown="if(event.key=='Enter')cmd()">`},
+contact:{t:'التواصل',i:'✉️',h:()=>{const l=[['📧 البريد',`mailto:${CFG.email}`,CFG.email],['💬 واتساب',`https://wa.me/${CFG.wa}`,CFG.wa],['✈️ تيليجرام',`https://t.me/${CFG.tg}`,'@'+CFG.tg],['🐙 GitHub',CFG.gh,CFG.gh],...CFG.other];
+return l.map(x=>`<div class=msg><a href="${x[1]}" target=_blank style="color:var(--g)">${x[0]}</a> <button class=btn style="padding:2px 8px" onclick="navigator.clipboard.writeText('${x[2]}');this.textContent='✓'">نسخ</button></div>`).join('')}}
+,cam:{t:'الكاميرا',i:'📷',h:()=>`<video id=camv autoplay playsinline muted style="width:100%;border-radius:10px;background:#000"></video><button class=btn onclick="startCam()">تشغيل</button> <button class=btn onclick="snap()">التقاط وحفظ</button> <button class=btn style="background:#ff5c7c" onclick="stopCam()">إيقاف</button><canvas id=snc style="display:none"></canvas><div id=cst style="font-size:12px;opacity:.7"></div>`},
+files:{t:'مدير الملفات',i:'🗂️',h:()=>`<p style="font-size:13px">اختر مجلداً، فيطلب المتصفح إذنك. سأعرض لك خطة الترتيب أولاً، ولا يتغير شيء قبل موافقتك.</p><button class=btn onclick="pickDir()">📂 اختيار مجلد</button><div id=fst style="margin:8px 0"></div><div id=fls></div>`}
+};
+const PROJ=[['تطبيق تشفير وتجزئة','🔐','بايثون: خوارزميات كلاسيكية وحديثة مع MD5.'],['أنظمة سطح المكتب','🖥️','إدارة الحسابات والمخزون وتأجير السيارات بـ C# وSQL Server.'],['متجر إلكتروني','🛒','PHP وMySQL، ديناميكي متكامل.'],['تطبيقات Flutter','📱','خدمة الطلاب: تنظيم المواد وحساب المعدل.'],['رؤية حاسوبية وAI محلي','👁️','كشف الأشخاص للتنبيه الأمني ومساعد صوتي ذكي.']];
+
+// Window manager
+let z=10,n=0;
+function openApp(id){const a=APPS[id];if(!a)return;const old=document.getElementById('w_'+id);if(old){old.style.zIndex=++z;return}
+const w=document.createElement('div');w.className='win';w.id='w_'+id;w.style.zIndex=++z;w.style.top=(70+n%5*30)+'px';w.style.left=(40+n++%5*30)+'px';
+w.innerHTML=`<div class=bar><b>${a.i} ${a.t}</b><span onclick="this.closest('.win').remove()">✕</span></div><div class=bd>${a.h()}</div>`;
+document.body.appendChild(w);w.onpointerdown=()=>w.style.zIndex=++z;
+const bar=w.firstChild;bar.onpointerdown=e=>{if(innerWidth<700)return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+const mv=e=>{w.style.left=e.clientX-dx+'px';w.style.top=e.clientY-dy+'px'};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
+desk.innerHTML=Object.keys(APPS).map(k=>`<div class=ico onclick="openApp('${k}')"><b>${APPS[k].i}</b>${APPS[k].t}</div>`).join('');
+
+async function doC(d){const r=await runCrypto(ca.value,ct.value,ck.value,d);co.textContent=r;
+ cs.textContent=ca.value=='caesar'?[...ct.value.slice(0,12)].map(c=>/[a-z]/i.test(c)?c+'→'+shift(c,(d?-1:1)*(parseInt(ck.value)||3)):c).join('  '):''}
+
+// Terminal + CTF
+const CIPHER='KLNPD';
+async function cmd(){const v=ti.value.trim(),[c,...a]=v.split(' ');ti.value='';let o='';
+ const m={help:'whoami | skills | projects | contact | open <app> | ctf | solve <answer> | clear',whoami:'Osama Al-Areeqi — MIS L3, Al-Hikma University, Taiz',skills:'Python C# PHP Java Flutter HTML CSS JS Oracle SQLServer MySQL',projects:PROJ.map(p=>'• '+p[0]).join('\n'),contact:CFG.email+' | wa.me/'+CFG.wa,
+ ctf:'🕵️ شفرة قيصر: '+CIPHER+'\nالمفتاح = مستوى أسامة الدراسي. اكتب: solve <الكلمة>'};
+ if(c=='clear'){to.textContent='';return}
+ if(c=='open'){openApp(a[0]);o='opening '+a[0]}
+ else if(c=='solve'){if((a[0]||'').toUpperCase()=='HIKMA'){o='ACCESS GRANTED ✅';cert()}else o='❌ خطأ'}
+ else o=m[c]||'unknown command';to.textContent+='\n$ '+v+'\n'+o;to.scrollTop=1e9}
+function cert(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#000d;display:grid;place-items:center;text-align:center';
+d.innerHTML=`<div class=win style="position:static;padding:30px"><h1 style="color:var(--g)">ACCESS GRANTED</h1><p>🏆 شهادة اختراق أخلاقي رقمية</p><p>تم فك الشفرة بنجاح. تحية للدكتورة المتميزة</p><p>— المطور أسامة العريقي</p><button class=btn onclick="this.closest('div[style*=fixed]').remove()">إغلاق</button></div>`;document.body.appendChild(d)}
+
+// صلاحيات الجهاز (بإذن المستخدم)
+let stream=null,dirH=null,plan=[];
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:true});camv.srcObject=stream;cst.textContent='الكاميرا تعمل. الصورة تبقى في جهازك ولا تُرسل لأي مكان.'}catch(e){cst.textContent='تم رفض الإذن أو لا توجد كاميرا.'}}
+function stopCam(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
+function snap(){if(!stream)return;snc.width=camv.videoWidth;snc.height=camv.videoHeight;snc.getContext('2d').drawImage(camv,0,0);const a=document.createElement('a');a.href=snc.toDataURL('image/png');a.download='osama-os-snap.png';a.click()}
+const CATS={Images:'jpg jpeg png gif webp svg bmp',Documents:'pdf doc docx txt ppt pptx xls xlsx csv',Videos:'mp4 mkv avi mov webm',Audio:'mp3 wav ogg m4a',Archives:'zip rar 7z',Code:'py cs php java html css js sql dart json'};
+const cat=e=>Object.keys(CATS).find(k=>CATS[k].split(' ').includes(e))||'Other';
+async function pickDir(){if(!window.showDirectoryPicker){fst.textContent='متصفحك لا يدعم هذه الميزة. استخدم Chrome أو Edge (وفي Brave فعّل File System Access API من brave://flags).';return}
+ try{dirH=await showDirectoryPicker({mode:'readwrite'})}catch(e){fst.textContent='أُلغي الاختيار.';return}
+ plan=[];for await(const[n,h]of dirH.values())if(h.kind=='file')plan.push([n,h,cat(n.split('.').pop().toLowerCase())]);
+ const g={};plan.forEach(p=>g[p[2]]=(g[p[2]]||0)+1);
+ fst.textContent='📁 '+dirH.name+': '+plan.length+' ملف';
+ fls.innerHTML=Object.keys(g).map(k=>`<div class=msg>${k}: ${g[k]} ملف سيُنقل إلى مجلد <b dir=ltr>${k}/</b></div>`).join('')+(plan.length?'<button class=btn onclick="doOrg()">✅ نفّذ الترتيب</button>':'')}
+async function doOrg(){let ok=0;for(const[n,h,c]of plan){try{const sub=await dirH.getDirectoryHandle(c,{create:true});
+ const f=await h.getFile(),w=await(await sub.getFileHandle(n,{create:true})).createWritable();await w.write(f);await w.close();await dirH.removeEntry(n);ok++;fst.textContent='جارٍ الترتيب... '+ok+'/'+plan.length}catch(e){}}
+ fst.textContent='🎉 تم ترتيب '+ok+' ملف'+(ok<plan.length?' (تعذر '+(plan.length-ok)+')':'');fls.innerHTML='';plan=[]}
+
+// Agent
+let engine=null;
+function say(t,me){chat.insertAdjacentHTML('beforeend',`<div class="msg ${me?'me':''}"></div>`);chat.lastChild.textContent=t;chat.scrollTop=1e9;return chat.lastChild}
+function tools(q){const l=q.toLowerCase();
+ if(/رتب|ترتيب|organi[sz]e|مدير الملفات|الملفات|files/.test(l)){openApp('files');pickDir();return 'فتحت مدير الملفات. اختر المجلد وسيطلب المتصفح إذنك، ثم أعرض لك خطة الترتيب قبل أي تغيير.'}
+ if(/كاميرا|camera/.test(l)){openApp('cam');setTimeout(startCam,300);return 'فتحت الكاميرا. وافق على طلب الإذن من المتصفح.'}
+ const map=[[/عني|من انت|about|who/,'about'],[/مشاريع|اعمال|أعمال|project|work/,'work'],[/تواصل|contact|ايميل|واتس/,'contact'],[/طرفي|terminal/,'term'],[/تشفير|crypto/,'crypto']];
+ for(const[r,a]of map)if(r.test(l)&&/افتح|أرني|ارني|open|show|اعرض/.test(l)){openApp(a);return 'نفّذت: فتح تطبيق «'+APPS[a].t+'»'}
+ const m=q.match(/(?:شفّر|شفر|encrypt)\s+(\S+)/i);if(m){openApp('crypto');setTimeout(()=>{ca.value='caesar';ct.value=m[1];ck.value=3;doC(0)},300);return 'نفّذت أداة التشفير (قيصر، مفتاح 3) على: '+m[1]}return null}
+async function loadLLM(){ast.textContent='جارٍ التحميل (مرة واحدة، قد يستغرق دقائق)...';
+ try{if(!navigator.gpu)throw 0;const w=await import('https://esm.run/@mlc-ai/web-llm');
+ engine=await w.CreateMLCEngine('Llama-3.2-1B-Instruct-q4f16_1-MLC',{initProgressCallback:p=>ast.textContent=p.text});ast.textContent='✅ النموذج المحلي يعمل داخل جهازك'}
+ catch(e){ast.textContent='جهازك لا يدعم WebGPU، يعمل الوضع الاحتياطي.'}}
+async function ask(){const q=ai.value.trim();if(!q)return;ai.value='';say(q,1);const t=tools(q);if(t)return say('🤖 '+t);
+ if(engine){const el=say('...');const r=await engine.chat.completions.create({messages:[{role:'system',content:'You are the AI agent on Osama Al-Areeqi\'s portfolio: MIS student (level 3) at Al-Hikma University, Taiz, Yemen; skills Python, C#, PHP, Java, Flutter, Oracle, SQL Server, MySQL, cryptology. Answer briefly in the user\'s language.'},{role:'user',content:q}]});el.textContent=r.choices[0].message.content;return}
+ say(/مهار|skill/i.test(q)?'مهاراته: Python, C#, PHP, Java, Flutter, JavaScript وقواعد بيانات Oracle/SQL Server/MySQL.':'أستطيع فتح الأقسام ("افتح الأعمال") أو التشفير ("شفّر Hello"). فعّل الذكاء المحلي بالزر أسفل للإجابة الحرة.')}
+</script></body></html>
