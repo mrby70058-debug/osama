@@ -1,37 +1,50 @@
-\<h1 align="center">👨‍💻 Engineer Osama Al-Araiqi\</h1>
+<h1 align="center">👨‍💻 Engineer Osama Al-Araiqi</h1>
 
-\<h3 align="center">Software Developer | IT Student | Technology Enthusiast\</h3>
+<h3 align="center">Software Developer | Information Systems Student | Tech Enthusiast</h3>
 
-\<p align="center">   Turning Ideas Into Reality Through Code 🚀 \</p>
+<p align="center">
+  Turning Ideas Into Reality Through Code 🚀
+</p>
+
+<p align="center">
+  💻 Building | 🚀 Learning | 🧠 Innovating
+</p>
 
 ---
 
 ### 👋 About Me
 
-Hello! I'm **Osama Al-Araiqi**, an aspiring Software Developer and Information Systems student passionate about technology, programming, and building innovative digital solutions.
+Hello! I'm **Osama Al-Araiqi**, an Information Systems student passionate about software development, programming, and modern technology.
 
 - 🎓 Information Systems Student.
-- 💻 Interested in Software Development.
-- 🚀 Passionate about building creative projects.
-- 🧠 Always learning and exploring new technologies.
-- 🌍 Believe that great ideas can change the world.
-
-### 🛠️ Technologies & Tools
-
-- Programming & Software Development
-- Web Development
-- Database Management
-- Information Systems
-- Artificial Intelligence
-
-### 🎯 My Vision
-
-To become a professional software engineer, create impactful solutions, and turn innovative ideas into real-world applications.
+- 💻 Passionate about Software Development.
+- 🌐 Interested in Web Development.
+- 🗄️ Interested in Database Management.
+- 🤖 Exploring Artificial Intelligence.
+- 🚀 Always learning and building new things.
 
 ---
 
-\<h3 align="center">💡 Code. Create. Innovate. Repeat.\</h3>
+### 🛠️ Areas of Interest
 
-\<p align="center">
-&#x20; \<b>Engineer Osama Al-Araiqi\</b>
-\</p>
+- Software Development
+- Web Development
+- Database Systems
+- Artificial Intelligence
+- Information Technology
+
+---
+
+### 🎯 My Vision
+
+My goal is to become a professional Software Engineer, build innovative digital solutions, and transform creative ideas into real-world applications.
+
+---
+
+<h3 align="center">💡 Code. Create. Innovate. Repeat.</h3>
+
+<h3 align="center">Engineer Osama Al-Araiqi</h3>
+
+<p align="center">
+  Thanks for visiting my profile! ⭐
+</p>
