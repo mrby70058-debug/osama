@@ -48,3 +48,9 @@ My goal is to become a professional Software Engineer, build innovative digital 
 <p align="center">
   Thanks for visiting my profile! ⭐
 </p>
+## 📂 مشاريعي (My Projects)
+
+| المشروع | الوصف | الرابط |
+| :--- | :--- | :--- |
+| **النظام المحاسبي (C#)** | نظام محاسبي متكامل (ملف مضغوط) | [📥 تحميل المشروع](https://github.com/mrby70058-debug/osama/raw/main/AccountsSystem-main.zip) |
+| **مشروع الويب (HTML/CSS)** | واجهة ويب مباشرة | [🌐 معاينة الموقع](https://mrby70058-debug.github.io/osama/) |
